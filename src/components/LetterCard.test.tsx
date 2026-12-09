@@ -1,0 +1,48 @@
+import { render, screen } from "@testing-library/react";
+import { LetterCard } from "./LetterCard";
+import { allFixtures, billFixture, scamFixture, infoOnlyFixture, unreadableFixture, appointmentFixture } from "@/test/fixtures";
+
+it("unreadable → retry message only", () => {
+  render(<LetterCard card={unreadableFixture} />);
+  expect(screen.getByText("I can't read this photo. Try again in better light.")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /show/i })).not.toBeInTheDocument();
+});
+it("no actions → nothing-to-do line", () => {
+  render(<LetterCard card={infoOnlyFixture} />);
+  expect(screen.getByText("You don't need to do anything.")).toBeInTheDocument();
+});
+it("likely_scam → alert banner first", () => {
+  const { container } = render(<LetterCard card={scamFixture} />);
+  const alert = screen.getByRole("alert");
+  expect(alert).toHaveTextContent("This might be a scam. Do not pay yet.");
+  expect(container.querySelector("article")!.firstElementChild).toBe(alert);
+});
+it("no_signs → small no-warning line", () => {
+  render(<LetterCard card={billFixture} />);
+  expect(screen.getByText("No warning signs found.")).toBeInTheDocument();
+});
+it("never renders the word safe", () => {
+  for (const f of allFixtures) {
+    const { container, unmount } = render(<LetterCard card={f} onShare={() => {}} onDone={() => {}} onCalendar={() => {}} />);
+    expect(container.textContent).not.toMatch(/\bsafe\b/i);
+    unmount();
+  }
+});
+it("unsure items shown", () => {
+  render(<LetterCard card={appointmentFixture} />);
+  expect(screen.getByText(/I could not read the room number\. Ask someone about this part\./)).toBeInTheDocument();
+});
+it("phone becomes a tel: link", () => {
+  render(<LetterCard card={billFixture} />);
+  expect(screen.getByRole("link", { name: /call 1-800-555-0100/i })).toHaveAttribute("href", "tel:1-800-555-0100");
+});
+it("money or scam → Show supporter is the primary (first) button", () => {
+  render(<LetterCard card={billFixture} supporterName="Sam" onShare={() => {}} onDone={() => {}} onCalendar={() => {}} />);
+  const buttons = screen.getAllByRole("button");
+  expect(buttons[0]).toHaveTextContent("Show Sam");
+  expect(buttons[0]).toHaveAttribute("data-primary", "true");
+});
+it("without a supporter name the share button says someone you trust", () => {
+  render(<LetterCard card={infoOnlyFixture} onShare={() => {}} />);
+  expect(screen.getByRole("button", { name: /show someone you trust/i })).toBeInTheDocument();
+});
