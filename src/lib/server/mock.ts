@@ -15,7 +15,12 @@ const CARDS: Record<string, LetterCard> = {
 
 export function mockCard(): LetterCard | null {
   const key = process.env.PP_MOCK_CARD;
-  return key ? (CARDS[key] ?? null) : null;
+  if (!key) return null;
+  if (process.env.VERCEL_ENV === "production") {
+    console.warn("PP_MOCK_CARD is set in production and is ignored. Remove it.");
+    return null;
+  }
+  return CARDS[key] ?? null;
 }
 
 // A temp file, because Next renders pages and route handlers in separate workers.
@@ -31,7 +36,7 @@ export const memoryRedis = {
   async get<T>(key: string): Promise<T | null> {
     return (readAll()[key] as T) ?? null;
   },
-  async set(key: string, value: unknown, opts?: { nx?: true }): Promise<"OK" | null> {
+  async set(key: string, value: unknown, opts?: { nx?: true; ex?: number }): Promise<"OK" | null> {
     if (opts?.nx && key in readAll()) return null;
     writeFileSync(FILE, JSON.stringify({ ...readAll(), [key]: value }));
     return "OK";

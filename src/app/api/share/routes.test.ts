@@ -10,6 +10,9 @@ vi.mock("@/lib/share/store", async (orig) => ({
   respond: (...a: unknown[]) => respond(...a),
 }));
 
+const limit = vi.fn();
+vi.mock("@/lib/server/ratelimit", () => ({ checkLimit: (...a: unknown[]) => limit(...a) }));
+
 import { POST as create } from "./route";
 import { GET as read } from "./[id]/route";
 import { POST as answer } from "./[id]/respond/route";
@@ -18,7 +21,17 @@ const json = (body: unknown) =>
   new Request("http://x", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
 
-beforeEach(() => [createShare, getShare, respond].forEach((f) => f.mockReset()));
+beforeEach(() => {
+  [createShare, getShare, respond].forEach((f) => f.mockReset());
+  limit.mockReset().mockResolvedValue(true);
+});
+it("POST /api/share 429 when rate limited", async () => {
+  limit.mockResolvedValue(false);
+  const res = await create(json({ card: billFixture, imageBase64: "AAAA", supporterName: "Sam", personName: "Alex" }));
+  expect(res.status).toBe(429);
+  expect(createShare).not.toHaveBeenCalled();
+  expect(limit).toHaveBeenCalledWith("share", expect.any(String));
+});
 
 it("POST /api/share returns the id", async () => {
   createShare.mockResolvedValue("abc");
