@@ -11,7 +11,7 @@ function fakeClient(impl: (...a: unknown[]) => unknown) {
 
 it("returns the parsed card", async () => {
   const { client } = fakeClient(async () => ({ stop_reason: "end_turn", parsed_output: billFixture }));
-  expect(await readLetter(image, "2027-01-09", client)).toEqual({ ok: true, card: billFixture });
+  expect(await readLetter(image, "2027-01-09", client)).toEqual({ ok: true, card: { ...billFixture, lang: "en" } });
 });
 
 it("maps a refusal", async () => {
@@ -64,4 +64,12 @@ it("never passes 'safe' or a wrong weekday through from the model", async () => 
 it("the prompt knows Indian letters and Indian scam signs", () => {
   const p = buildSystemPrompt();
   for (const s of ["India", "₹", "KYC", "UPI", "Aadhaar", "OTP", "disconnect"]) expect(p).toContain(s);
+});
+
+it("a Hindi read asks for Hindi and marks the card hi", async () => {
+  const { client, parse } = fakeClient(async () => ({ stop_reason: "end_turn", parsed_output: billFixture }));
+  const result = await readLetter(image, "2027-01-09", client, "hi");
+  const text = (parse.mock.calls[0][0] as any).messages[0].content.find((b: any) => b.type === "text").text;
+  expect(text).toMatch(/Hindi/);
+  expect(result.ok && result.card.lang).toBe("hi");
 });

@@ -5,6 +5,7 @@ import { CaptureButton, useLetterSubmit } from "@/components/CaptureButton";
 import { TodoList } from "@/components/TodoList";
 import { loadTodos, type Todo } from "@/lib/todos";
 import { loadNames } from "@/lib/client/share";
+import { LANGS, LANG_LABEL, loadLang, saveLang, type Lang } from "@/lib/i18n";
 
 const NOTICE_KEY = "pp:notice";
 const SAMPLES = [
@@ -17,11 +18,13 @@ export default function Home() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [supporter, setSupporter] = useState<string | undefined>();
   const [showNotice, setShowNotice] = useState(false);
+  const [lang, setLang] = useState<Lang>("en");
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read browser storage once after hydration (page is prerendered)
     setTodos(loadTodos());
     setSupporter(loadNames()?.supporter);
     setShowNotice(localStorage.getItem(NOTICE_KEY) !== "1");
+    setLang(loadLang());
   }, []);
 
   async function trySample(src: string) {
@@ -48,6 +51,26 @@ export default function Home() {
           </button>
         </div>
       )}
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-xl font-bold">Card language · कार्ड की भाषा</legend>
+        <div className="flex gap-3">
+          {LANGS.map((l) => (
+            <button
+              key={l}
+              type="button"
+              lang={l}
+              aria-pressed={lang === l}
+              onClick={() => {
+                saveLang(l);
+                setLang(l);
+              }}
+              className={`min-h-12 flex-1 rounded-xl border-2 border-blue-800 px-4 py-2 text-xl font-bold ${lang === l ? "bg-blue-800 text-white" : "text-blue-900"}`}
+            >
+              {LANG_LABEL[l]}
+            </button>
+          ))}
+        </div>
+      </fieldset>
       <CaptureButton onFile={submit} busy={busy} />
       <p className="text-center">You can also choose a picture you already took.</p>
       {error && (

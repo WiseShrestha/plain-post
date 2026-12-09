@@ -1,20 +1,23 @@
 import type { LetterCard } from "./schema";
+import { t } from "@/lib/i18n";
 
 /**
  * Safety and correctness rules applied in code to every card the model returns,
  * so they hold even when the model ignores the prompt.
  */
 
-export const SUMMARY_FALLBACK = "Ask someone you trust to read this letter with you.";
-export const DATE_UNSURE = "I could not read the date clearly. Check it on the letter with someone.";
+export const SUMMARY_FALLBACK = t("en").summaryFallback;
+export const DATE_UNSURE = t("en").dateUnsure;
 
-// The app never tells anyone a letter is safe; "unsafe" and "safety" are fine.
-const SAFE = /\bsafe(ly)?\b/i;
+// The app never tells anyone a letter is safe; "unsafe"/"safety" and असुरक्षित (unsafe) are fine.
+const SAFE = /\bsafe(ly)?\b|(?<!अ)सुरक्षित/i;
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const HI_WEEKDAYS = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
 const WEEKDAY_RE = new RegExp(`\\b(${WEEKDAYS.join("|")})\\b`, "i");
+const HI_WEEKDAY_RE = new RegExp(HI_WEEKDAYS.join("|"));
 
 function dropSafeSentences(text: string): string {
-  const sentences = text.match(/[^.!?]+[.!?]*/g) ?? [];
+  const sentences = text.match(/[^.!?।]+[.!?।]*/g) ?? [];
   return sentences
     .filter((s) => !SAFE.test(s))
     .map((s) => s.trim())
@@ -36,12 +39,19 @@ export function weekdayOf(iso: string): string | null {
   return WEEKDAYS[date.getUTCDay()];
 }
 
+function fixWeekday(plain: string, iso: string): string {
+  const en = weekdayOf(iso)!;
+  const hi = HI_WEEKDAYS[WEEKDAYS.indexOf(en)];
+  return plain.replace(WEEKDAY_RE, en).replace(HI_WEEKDAY_RE, hi);
+}
+
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export function normalizeCard(input: LetterCard): LetterCard {
   const card = structuredClone(input);
 
-  card.summary = dropSafeSentences(card.summary) || (card.readable ? SUMMARY_FALLBACK : "");
+  const s = t(card.lang);
+  card.summary = dropSafeSentences(card.summary) || (card.readable ? s.summaryFallback : "");
   card.sender.plain = dropSafeSentences(card.sender.plain);
   card.actions = card.actions.filter((a) => !SAFE.test(a.text));
   card.unsure = cleanList(card.unsure);
@@ -53,10 +63,10 @@ export function normalizeCard(input: LetterCard): LetterCard {
     const weekday = weekdayOf(card.deadline.date);
     if (!weekday) {
       card.deadline = null;
-      card.unsure.push(DATE_UNSURE);
+      card.unsure.push(s.dateUnsure);
     } else {
       if (card.deadline.time !== null && !HHMM.test(card.deadline.time)) card.deadline.time = null;
-      card.deadline.plain = dropSafeSentences(card.deadline.plain.replace(WEEKDAY_RE, weekday));
+      card.deadline.plain = dropSafeSentences(fixWeekday(card.deadline.plain, card.deadline.date));
     }
   }
   return card;

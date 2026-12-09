@@ -80,3 +80,15 @@ it("offline demo mode returns the canned card without calling the AI", async () 
   expect(await res.json()).toEqual(scamFixture);
   expect(readLetter).not.toHaveBeenCalled();
 });
+
+it("passes the chosen language to readLetter (English by default)", async () => {
+  readLetter.mockResolvedValue({ ok: true, card: billFixture });
+  await POST(req({ ...small, lang: "hi" }));
+  await POST(req(small));
+  expect(readLetter.mock.calls[0][3]).toBe("hi");
+  expect(readLetter.mock.calls[1][3]).toBe("en");
+});
+
+it("400 for an unknown language", async () => {
+  expect((await POST(req({ ...small, lang: "fr" }))).status).toBe(400);
+});

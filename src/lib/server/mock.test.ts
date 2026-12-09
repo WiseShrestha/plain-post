@@ -15,3 +15,10 @@ it("is ignored in production, with a warning", () => {
   expect(mockCard()).toBeNull();
   expect(warn).toHaveBeenCalled();
 });
+
+it("returns the Hindi card when Hindi is chosen", () => {
+  vi.stubEnv("PP_MOCK_CARD", "scam");
+  const card = mockCard("hi")!;
+  expect(card.lang).toBe("hi");
+  expect(card.summary).toMatch(/[ऀ-ॿ]/);
+});

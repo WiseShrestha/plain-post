@@ -70,3 +70,18 @@ it("flagged card stays neutral until cleared", () => {
   render(<LetterCard card={scamFixture} cleared />);
   expect(screen.getByText("Pay by Tuesday 12 January.")).toBeInTheDocument();
 });
+
+it("a Hindi card has Hindi buttons and lang=hi for screen readers", () => {
+  const { container } = render(
+    <LetterCard card={{ ...billFixture, lang: "hi" }} supporterName="राहुल" onShare={() => {}} onDone={() => {}} onCalendar={() => {}} />,
+  );
+  expect(container.querySelector("article")!.getAttribute("lang")).toBe("hi");
+  expect(screen.getByRole("button", { name: "राहुल को दिखाइए" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "मैंने यह कर दिया" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "मेरे कैलेंडर में जोड़िए" })).toBeInTheDocument();
+  expect(screen.getByText("धोखे के कोई संकेत नहीं मिले।")).toBeInTheDocument();
+});
+it("an unreadable Hindi card says so in Hindi", () => {
+  render(<LetterCard card={{ ...unreadableFixture, lang: "hi" }} />);
+  expect(screen.getByText("यह फ़ोटो पढ़ी नहीं जा सकी। अच्छी रोशनी में फिर से कोशिश कीजिए।")).toBeInTheDocument();
+});

@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { billFixture, scamFixture, appointmentFixture, infoOnlyFixture, unreadableFixture } from "@/lib/card/fixtures";
+import { billFixture, scamFixture, appointmentFixture, infoOnlyFixture, unreadableFixture, hiBillFixture, hiScamFixture } from "@/lib/card/fixtures";
+import type { Lang } from "@/lib/i18n";
 import type { LetterCard } from "@/lib/card/schema";
 
 /**
@@ -12,15 +13,16 @@ import type { LetterCard } from "@/lib/card/schema";
 const CARDS: Record<string, LetterCard> = {
   bill: billFixture, scam: scamFixture, appointment: appointmentFixture, info: infoOnlyFixture, unreadable: unreadableFixture,
 };
+const HI_CARDS: Record<string, LetterCard> = { bill: hiBillFixture, scam: hiScamFixture };
 
-export function mockCard(): LetterCard | null {
+export function mockCard(lang: Lang = "en"): LetterCard | null {
   const key = process.env.PP_MOCK_CARD;
   if (!key) return null;
   if (process.env.VERCEL_ENV === "production") {
     console.warn("PP_MOCK_CARD is set in production and is ignored. Remove it.");
     return null;
   }
-  return CARDS[key] ?? null;
+  return (lang === "hi" ? HI_CARDS[key] : undefined) ?? CARDS[key] ?? null;
 }
 
 // A temp file, because Next renders pages and route handlers in separate workers.

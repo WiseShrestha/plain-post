@@ -1,6 +1,7 @@
 import { CalendarDays, Check, UserRound } from "lucide-react";
 import type { LetterCard as Card, IconKey } from "@/lib/card/schema";
-import { cardRows, NO_SIGNS, UNREADABLE, type Row } from "@/lib/card/sentences";
+import { cardRows, type Row } from "@/lib/card/sentences";
+import { t } from "@/lib/i18n";
 import { ICONS } from "@/lib/card/icons";
 
 export type CardBanner = { text: string; icon: IconKey; tone: "red" | "yellow" | "green" };
@@ -42,10 +43,12 @@ const btn = "flex min-h-12 w-full items-center justify-center gap-3 rounded-xl p
 
 export function LetterCard(props: Props) {
   const { card, banner, bannerNotes = [], supporterName, highlight = null, hideCall, cleared, onShare, onDone, onCalendar } = props;
+  const s = t(card.lang);
+  const lang = card.lang ?? "en";
   if (!card.readable) {
     return (
-      <article className="rounded-2xl border-2 border-gray-400 p-5">
-        <p className="text-2xl font-bold">{UNREADABLE}</p>
+      <article lang={lang} className="rounded-2xl border-2 border-gray-400 p-5">
+        <p className="text-2xl font-bold">{s.unreadable}</p>
       </article>
     );
   }
@@ -56,7 +59,7 @@ export function LetterCard(props: Props) {
   const body = rows.slice(top.length);
   const tone = banner?.tone ?? "red";
   const shareFirst = !!card.money || card.scam.level !== "no_signs";
-  const who = supporterName ? `Show ${supporterName}` : "Show someone you trust";
+  const who = s.show(supporterName);
 
   const shareButton = onShare && (
     <button key="share" type="button" onClick={onShare} data-primary={shareFirst ? "true" : "false"}
@@ -67,19 +70,19 @@ export function LetterCard(props: Props) {
   const others = [
     onCalendar && card.deadline && (
       <button key="cal" type="button" onClick={onCalendar} data-primary="false" className={`${btn} border-2 border-gray-700`}>
-        <CalendarDays aria-hidden className="size-7" /> Add to my calendar
+        <CalendarDays aria-hidden className="size-7" /> {s.calendar}
       </button>
     ),
     onDone && card.actions.length > 0 && (
       <button key="done" type="button" onClick={onDone} data-primary={shareFirst ? "false" : "true"}
         className={`${btn} ${shareFirst ? "border-2 border-gray-700" : "bg-blue-800 text-white"}`}>
-        <Check aria-hidden className="size-7" /> I did this
+        <Check aria-hidden className="size-7" /> {s.did}
       </button>
     ),
   ].filter(Boolean);
 
   return (
-    <article className="flex flex-col gap-4">
+    <article lang={lang} className="flex flex-col gap-4">
       {top.length > 0 && (
         <div role="alert" className={`rounded-2xl border-4 p-3 ${BANNER_STYLE[tone]}`}>
           <ul className="flex flex-col gap-1">
@@ -93,10 +96,10 @@ export function LetterCard(props: Props) {
       </ul>
       {card.contact?.phone && !hideCall && (
         <a href={`tel:${card.contact.phone}`} className={`${btn} border-2 border-gray-700`}>
-          Call {card.contact.phone}
+          {s.call(card.contact.phone)}
         </a>
       )}
-      {!banner && card.scam.level === "no_signs" && <p className="text-base text-gray-700">{NO_SIGNS}</p>}
+      {!banner && card.scam.level === "no_signs" && <p className="text-base text-gray-700">{s.noSigns}</p>}
       <div className="flex flex-col gap-3">{shareFirst ? [shareButton, ...others] : [...others, shareButton]}</div>
     </article>
   );

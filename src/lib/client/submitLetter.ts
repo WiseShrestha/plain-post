@@ -1,5 +1,6 @@
 import type { LetterCard } from "@/lib/card/schema";
 import { resizeToJpeg } from "@/lib/image/resize";
+import { loadLang } from "@/lib/i18n";
 
 export const CURRENT_KEY = "pp:current";
 export type Current = { card: LetterCard; imageBase64: string; shareId?: string; todoId?: string };
@@ -22,7 +23,7 @@ export async function submitLetter(file: Blob): Promise<{ ok: true } | { ok: fal
     res = await fetch("/api/read", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ imageBase64: resized.base64, mediaType: resized.mediaType }),
+      body: JSON.stringify({ imageBase64: resized.base64, mediaType: resized.mediaType, lang: loadLang() }),
     });
   } catch {
     return { ok: false, message: SHOW_SOMEONE };

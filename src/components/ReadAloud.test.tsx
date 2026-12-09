@@ -34,3 +34,13 @@ it("stop cancels speech and clears the highlight", () => {
   expect(cancel).toHaveBeenCalled();
   expect(onSentence).toHaveBeenLastCalledWith(null);
 });
+
+it("speaks Hindi with a hi-IN voice and Hindi labels", () => {
+  const spoken: any[] = [];
+  vi.stubGlobal("speechSynthesis", { speak: (u: any) => spoken.push(u), cancel: vi.fn() });
+  vi.stubGlobal("SpeechSynthesisUtterance", function (this: any, text: string) { this.text = text; });
+  render(<ReadAloud sentences={["एक।"]} onSentence={() => {}} lang="hi" />);
+  fireEvent.click(screen.getByRole("button", { name: "पढ़कर सुनाइए" }));
+  expect(spoken[0].lang).toBe("hi-IN");
+  expect(screen.getByRole("button", { name: "रोकिए" })).toBeInTheDocument();
+});

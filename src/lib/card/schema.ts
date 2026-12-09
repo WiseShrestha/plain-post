@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LANGS } from "@/lib/i18n";
 
 export const ICON_KEYS = [
   "pay", "money", "appointment", "doctor", "hospital", "call", "deadline", "home", "letter", "warning",
@@ -20,6 +21,8 @@ export const LetterCardSchema = z.object({
   contact: z.object({ phone: z.string().nullable(), plain: z.string() }).nullable(),
   unsure: z.array(z.string()),
   scam: z.object({ level: z.enum(SCAM_LEVELS), reasons: z.array(z.string()) }),
+  /** Set by the server from the language the person chose; missing means English. */
+  lang: z.enum(LANGS).optional(),
 });
 
 export type LetterCard = z.infer<typeof LetterCardSchema>;

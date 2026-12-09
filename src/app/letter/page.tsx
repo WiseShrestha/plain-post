@@ -60,7 +60,7 @@ export default function LetterPage() {
   }, [current, verdict, cleared]);
   const todo = todoId && verdict !== "scam" ? loadTodosSafe().find((t) => t.id === todoId) : undefined;
   const supporter = names?.supporter ?? "someone you trust";
-  const { banner, notes, hideCall } = bannerFor(view, supporter, current?.card.scam.level);
+  const { banner, notes, hideCall } = bannerFor(view, supporter, current?.card.scam.level, current?.card.lang);
 
   async function doShare(n: Names) {
     if (!current) return;
@@ -90,6 +90,7 @@ export default function LetterPage() {
           <ReadAloud
             sentences={cardRows(current.card, banner && { text: banner.text, icon: banner.icon }, { cleared }).map((r) => r.text)}
             onSentence={setHighlight}
+            lang={current.card.lang}
           />
         )}
       </nav>

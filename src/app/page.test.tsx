@@ -22,3 +22,16 @@ it("offers both sample letters", () => {
   expect(screen.getByRole("button", { name: /try a sample letter: water bill/i })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /try a sample letter: electricity cut-off/i })).toBeInTheDocument();
 });
+
+it("lets the person choose English or Hindi, and remembers it", () => {
+  const { unmount } = render(<Home />);
+  const en = screen.getByRole("button", { name: "English" });
+  const hi = screen.getByRole("button", { name: "हिंदी" });
+  expect(en).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(hi);
+  expect(hi).toHaveAttribute("aria-pressed", "true");
+  expect(localStorage.getItem("pp:lang")).toBe("hi");
+  unmount();
+  render(<Home />);
+  expect(screen.getByRole("button", { name: "हिंदी" })).toHaveAttribute("aria-pressed", "true");
+});

@@ -71,4 +71,33 @@ export const unreadableFixture: LetterCard = {
   scam: { level: "no_signs", reasons: [] },
 };
 
+/** Hindi versions for demo mode (what the model returns when Hindi is chosen). */
+export const hiBillFixture: LetterCard = {
+  ...billFixture,
+  lang: "hi",
+  sender: { name: "Sahyadri Water Supply Board", plain: "आपकी पानी कंपनी" },
+  summary: "यह पानी का बिल है।",
+  actions: [{ text: "सह्याद्री वॉटर को ₹840 भरिए।", icon: "pay" }],
+  deadline: { date: "2027-03-03", time: null, plain: "बुधवार 3 मार्च" },
+  contact: { phone: "020 5550 0100", plain: "सह्याद्री वॉटर को फ़ोन कीजिए।" },
+};
+
+export const hiScamFixture: LetterCard = {
+  ...scamFixture,
+  lang: "hi",
+  sender: { name: "Electricity Billing Department", plain: "ख़ुद को बिजली कंपनी बताने वाले किसी व्यक्ति" },
+  summary: "यह चिट्ठी कहती है कि आज रात आपकी बिजली काट दी जाएगी।",
+  actions: [{ text: "कुछ भी करने से पहले किसी भरोसेमंद व्यक्ति को दिखाइए।", icon: "warning" }],
+  deadline: { date: "2027-01-12", time: null, plain: "मंगलवार 12 जनवरी" },
+  contact: { phone: "00000 50199", plain: "चिट्ठी में दिए नंबर पर फ़ोन कीजिए।" },
+  scam: {
+    level: "likely_scam",
+    reasons: [
+      "असली बिजली कंपनी किसी के निजी UPI ID पर पैसे नहीं माँगती।",
+      "चिट्ठी आपका OTP और आधार नंबर माँगती है।",
+      "चिट्ठी कहती है कि आज ही कुछ करना है।",
+    ],
+  },
+};
+
 export const allFixtures = [billFixture, scamFixture, infoOnlyFixture, appointmentFixture, unreadableFixture];
