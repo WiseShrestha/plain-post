@@ -1,17 +1,10 @@
-import type { LetterCard } from "@/lib/card/schema";
+import type { Share, ShareResponse } from "./types";
 import { getRedis } from "@/lib/server/redis";
 import { allowedVerdicts, type Verdict } from "./verdicts";
 
 export const SHARE_TTL_SECONDS = 30 * 24 * 60 * 60;
 
-export type ShareResponse = { verdict: Verdict; note?: string; at: string };
-export type Share = {
-  card: LetterCard;
-  imageBase64: string;
-  supporterName: string;
-  personName: string;
-  response: ShareResponse | null;
-};
+export type { Share, ShareResponse } from "./types";
 
 /** The two Redis calls the store needs; the real Upstash client satisfies it. */
 export type ShareRedis = {
