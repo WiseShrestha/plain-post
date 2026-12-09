@@ -8,7 +8,7 @@ it("bill: sender, summary, action, deadline, money, contact in order", () =>
     "This letter is from your water company.",
     "This letter is a water bill.",
     "Pay $40 to Riverside Water.",
-    "Pay by Tuesday 3 March.",
+    "Pay by Wednesday 3 March.",
     "The amount is $40.",
     "Questions? Call Riverside Water.",
   ]));

@@ -52,3 +52,11 @@ it("maps a thrown SDK error", async () => {
 import { buildSystemPrompt } from "./prompt";
 it("prompt forbids pay/call actions on flagged letters", () =>
   expect(buildSystemPrompt()).toContain("If scam.level is not \"no_signs\", actions must not tell the reader to pay, call, or give any details."));
+
+it("never passes 'safe' or a wrong weekday through from the model", async () => {
+  const drifted = { ...billFixture, summary: "This is a water bill. It is safe.", deadline: { date: "2027-03-03", time: null, plain: "Tuesday 3 March" } };
+  const { client } = fakeClient(async () => ({ stop_reason: "end_turn", parsed_output: drifted }));
+  const result = await readLetter(image, "2027-01-09", client);
+  expect(result.ok && result.card.summary).toBe("This is a water bill.");
+  expect(result.ok && result.card.deadline!.plain).toBe("Wednesday 3 March");
+});

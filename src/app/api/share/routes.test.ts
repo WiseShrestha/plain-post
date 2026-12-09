@@ -64,3 +64,9 @@ it.each([
 it("respond rejects an unknown verdict", async () => {
   expect((await answer(json({ verdict: "maybe" }), ctx("x"))).status).toBe(400);
 });
+it("POST /api/share stores a normalised card (no 'safe' from a tampered client)", async () => {
+  createShare.mockResolvedValue("abc");
+  const card = { ...billFixture, summary: "A bill. This is safe." };
+  await create(json({ card, imageBase64: "AAAA", supporterName: "Sam", personName: "Alex" }));
+  expect(createShare.mock.calls[0][0].card.summary).toBe("A bill.");
+});

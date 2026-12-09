@@ -6,7 +6,7 @@ export const billFixture: LetterCard = {
   kind: "bill",
   summary: "This letter is a water bill.",
   actions: [{ text: "Pay $40 to Riverside Water.", icon: "pay" }],
-  deadline: { date: "2027-03-03", time: null, plain: "Tuesday 3 March" },
+  deadline: { date: "2027-03-03", time: null, plain: "Wednesday 3 March" },
   money: { amount: 40, currency: "USD", plain: "$40" },
   contact: { phone: "1-800-555-0100", plain: "Call Riverside Water" },
   unsure: [],

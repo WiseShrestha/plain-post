@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LetterCardSchema } from "@/lib/card/schema";
+import { normalizeCard } from "@/lib/card/normalize";
 import { createShare, StorageUnavailableError } from "@/lib/share/store";
 import { MAX_IMAGE_BYTES, base64Bytes } from "@/lib/server/limits";
 
@@ -15,7 +16,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!body.success) return Response.json({ error: "bad_request" }, { status: 400 });
   if (base64Bytes(body.data.imageBase64) > MAX_IMAGE_BYTES) return Response.json({ error: "too_big" }, { status: 413 });
   try {
-    return Response.json({ id: await createShare(body.data) });
+    return Response.json({ id: await createShare({ ...body.data, card: normalizeCard(body.data.card) }) });
   } catch (e) {
     if (e instanceof StorageUnavailableError) return Response.json({ error: "no_storage" }, { status: 503 });
     throw e;

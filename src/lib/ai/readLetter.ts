@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { LetterCardSchema, type LetterCard } from "@/lib/card/schema";
+import { normalizeCard } from "@/lib/card/normalize";
 import { buildSystemPrompt, buildUserText } from "./prompt";
 
 export type ReadResult = { ok: true; card: LetterCard } | { ok: false; reason: "refused" | "invalid" | "error" };
@@ -33,7 +34,7 @@ export async function readLetter(
     if (response.stop_reason === "refusal") return { ok: false, reason: "refused" };
     const parsed = LetterCardSchema.safeParse(response.parsed_output);
     if (!parsed.success) return { ok: false, reason: "invalid" };
-    return { ok: true, card: parsed.data };
+    return { ok: true, card: normalizeCard(parsed.data) };
   } catch (err) {
     console.error("readLetter failed", err);
     return { ok: false, reason: "error" };
