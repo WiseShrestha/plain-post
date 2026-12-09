@@ -60,3 +60,8 @@ it("never passes 'safe' or a wrong weekday through from the model", async () => 
   expect(result.ok && result.card.summary).toBe("This is a water bill.");
   expect(result.ok && result.card.deadline!.plain).toBe("Wednesday 3 March");
 });
+
+it("the prompt knows Indian letters and Indian scam signs", () => {
+  const p = buildSystemPrompt();
+  for (const s of ["India", "₹", "KYC", "UPI", "Aadhaar", "OTP", "disconnect"]) expect(p).toContain(s);
+});

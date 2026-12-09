@@ -2,7 +2,7 @@ import { z } from "zod";
 import { readLetter } from "@/lib/ai/readLetter";
 import { mockCard } from "@/lib/server/mock";
 import { checkReadLimit } from "@/lib/server/ratelimit";
-import { MAX_IMAGE_BYTES, base64Bytes, clientIp, todayInSeoul } from "@/lib/server/limits";
+import { MAX_IMAGE_BYTES, base64Bytes, clientIp, todayInIndia } from "@/lib/server/limits";
 
 export const maxDuration = 60;
 
@@ -16,7 +16,7 @@ export async function POST(req: Request): Promise<Response> {
 
   const mock = mockCard();
   if (mock) return Response.json(mock);
-  const result = await readLetter({ base64: body.data.imageBase64, mediaType: "image/jpeg" }, todayInSeoul());
+  const result = await readLetter({ base64: body.data.imageBase64, mediaType: "image/jpeg" }, todayInIndia());
   if (result.ok) return Response.json(result.card);
   if (result.reason === "error") return Response.json({ error: "error" }, { status: 502 });
   return Response.json({ error: result.reason }, { status: 422 });

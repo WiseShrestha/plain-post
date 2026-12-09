@@ -51,15 +51,24 @@ it("400 on a bad body", async () => {
   expect((await POST(req({ nope: 1 }))).status).toBe(400);
 });
 
-it("200 with the card, passing today's Seoul date", async () => {
+it("200 with the card, passing today's date in India", async () => {
   vi.useFakeTimers();
-  vi.setSystemTime(new Date("2027-01-08T16:00:00Z")); // 01:00 on Jan 9 in Seoul
+  vi.setSystemTime(new Date("2027-01-08T18:40:00Z")); // 00:10 on Jan 9 in India (still Jan 8 in UTC)
   readLetter.mockResolvedValue({ ok: true, card: billFixture });
   const res = await POST(req(small));
   vi.useRealTimers();
   expect(res.status).toBe(200);
   expect(await res.json()).toEqual(billFixture);
   expect(readLetter.mock.calls[0][1]).toBe("2027-01-09");
+});
+
+it("uses India's date, not Seoul's", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2027-01-08T16:00:00Z")); // 21:30 Jan 8 in India, 01:00 Jan 9 in Seoul
+  readLetter.mockResolvedValue({ ok: true, card: billFixture });
+  await POST(req(small));
+  vi.useRealTimers();
+  expect(readLetter.mock.calls[0][1]).toBe("2027-01-08");
   expect(limit).toHaveBeenCalledWith("1.2.3.4");
 });
 

@@ -26,7 +26,7 @@ it("already answered → message, no buttons", () => {
 it("shows the AI's scam reasons and the heading", () => {
   render(<SupporterPanel id="x" share={share()} />);
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Alex asked you to check this letter.");
-  expect(screen.getByText("Real tax offices do not ask for gift cards.")).toBeInTheDocument();
+  expect(screen.getByText("Real power companies do not ask you to pay a personal UPI ID.")).toBeInTheDocument();
 });
 it("shows the original photo", () => {
   render(<SupporterPanel id="x" share={share()} />);

@@ -34,7 +34,7 @@ it("unsure items shown", () => {
 });
 it("phone becomes a tel: link", () => {
   render(<LetterCard card={billFixture} />);
-  expect(screen.getByRole("link", { name: /call 1-800-555-0100/i })).toHaveAttribute("href", "tel:1-800-555-0100");
+  expect(screen.getByRole("link", { name: /call 020 5550 0100/i })).toHaveAttribute("href", "tel:020 5550 0100");
 });
 it("money or scam → Show supporter is the primary (first) button", () => {
   render(<LetterCard card={billFixture} supporterName="Sam" onShare={() => {}} onDone={() => {}} onCalendar={() => {}} />);

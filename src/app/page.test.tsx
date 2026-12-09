@@ -20,5 +20,5 @@ it("shows the first-use notice word for word until dismissed", () => {
 it("offers both sample letters", () => {
   render(<Home />);
   expect(screen.getByRole("button", { name: /try a sample letter: water bill/i })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /try a sample letter: tax refund/i })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /try a sample letter: electricity cut-off/i })).toBeInTheDocument();
 });

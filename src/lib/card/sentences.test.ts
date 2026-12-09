@@ -7,10 +7,10 @@ it("bill: sender, summary, action, deadline, money, contact in order", () =>
   expect(texts(billFixture)).toEqual([
     "This letter is from your water company.",
     "This letter is a water bill.",
-    "Pay $40 to Riverside Water.",
+    "Pay ₹840 to Sahyadri Water.",
     "Pay by Wednesday 3 March.",
-    "The amount is $40.",
-    "Questions? Call Riverside Water.",
+    "The amount is ₹840.",
+    "Questions? Call Sahyadri Water.",
   ]));
 it("scam: banner sentence and reasons come first", () => {
   const t = texts(scamFixture);

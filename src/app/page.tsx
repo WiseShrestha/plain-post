@@ -9,7 +9,7 @@ import { loadNames } from "@/lib/client/share";
 const NOTICE_KEY = "pp:notice";
 const SAMPLES = [
   { label: "water bill", src: "/samples/water-bill.jpg" },
-  { label: "tax refund", src: "/samples/tax-refund-scam.jpg" },
+  { label: "electricity cut-off", src: "/samples/electricity-cutoff-scam.jpg" },
 ];
 
 export default function Home() {

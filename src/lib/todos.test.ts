@@ -7,7 +7,7 @@ it("info-only letter → no to-do", () => expect(todoFromCard(infoOnlyFixture)).
 it("unreadable letter → no to-do", () => expect(todoFromCard(unreadableFixture)).toBeNull());
 it("bill → to-do from the first action and the deadline", () =>
   expect(todoFromCard(billFixture)).toMatchObject({
-    title: "Pay $40 to Riverside Water.", icon: "pay", date: "2027-03-03", time: null, plain: "Wednesday 3 March", done: false,
+    title: "Pay ₹840 to Sahyadri Water.", icon: "pay", date: "2027-03-03", time: null, plain: "Wednesday 3 March", done: false,
   }));
 
 const t = (id: string, date: string, done = false): Todo =>

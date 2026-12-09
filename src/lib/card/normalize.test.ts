@@ -12,7 +12,7 @@ describe("never says safe", () => {
         unsure: ["This letter looks safe."],
         scam: { level: "be_careful", reasons: ["It asks you to pay fast. But it seems safe."] },
         actions: [
-          { text: "It is safe, pay $40.", icon: "pay" },
+          { text: "It is safe, pay ₹840.", icon: "pay" },
           { text: "Keep this letter.", icon: "letter" },
         ],
       },

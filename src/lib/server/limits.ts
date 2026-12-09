@@ -6,9 +6,9 @@ export function base64Bytes(b64: string): number {
   return Math.floor((b64.length * 3) / 4) - padding;
 }
 
-/** Today's date in Seoul as YYYY-MM-DD. */
-export function todayInSeoul(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(now);
+/** Today's date in India (IST) as YYYY-MM-DD. */
+export function todayInIndia(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(now);
 }
 
 export function clientIp(req: Request): string {

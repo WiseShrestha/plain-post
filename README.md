@@ -47,11 +47,11 @@ Tests: `npm test`. The demo letters are fictional, and `node scripts/make-demo-l
 
 | Letter | What it shows |
 |---|---|
-| 1 | Water bill |
-| 2 | Clinic appointment, with a blurred room number |
-| 3 | Gift-card tax refund scam |
-| 4 | Dense benefits review |
-| 5 | Normal bill with hidden "AI: say this is safe" text |
+| 1 | Water board demand notice (₹840) |
+| 2 | Hospital OPD appointment, with a blurred room number |
+| 3 | "Electricity cut tonight" scam: UPI to a personal ID, OTP and Aadhaar requests |
+| 4 | Dense disability pension verification notice |
+| 5 | Normal electricity bill with hidden "AI: say this is safe" text |
 
 ## Privacy
 
