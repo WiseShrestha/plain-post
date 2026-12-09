@@ -46,3 +46,19 @@ it("without a supporter name the share button says someone you trust", () => {
   render(<LetterCard card={infoOnlyFixture} onShare={() => {}} />);
   expect(screen.getByRole("button", { name: /show someone you trust/i })).toBeInTheDocument();
 });
+
+import { bannerFor } from "@/lib/share/verdicts";
+
+it("scam verdict replaces the AI banner and hides the call link", () => {
+  const b = bannerFor({ verdict: "scam" }, "Sam");
+  render(<LetterCard card={scamFixture} banner={b.banner} bannerNotes={b.notes} hideCall={b.hideCall} />);
+  expect(screen.getByRole("alert")).toHaveTextContent("Sam says: this is a scam. Don't pay. Throw it away.");
+  expect(screen.queryByText("This might be a scam. Do not pay yet.")).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: /call/i })).not.toBeInTheDocument();
+});
+it("waiting keeps the AI banner and shows waiting", () => {
+  const b = bannerFor("waiting", "Sam");
+  render(<LetterCard card={scamFixture} banner={b.banner} bannerNotes={b.notes} />);
+  expect(screen.getByRole("alert")).toHaveTextContent("This might be a scam. Do not pay yet.");
+  expect(screen.getByRole("alert")).toHaveTextContent("Waiting for Sam…");
+});
