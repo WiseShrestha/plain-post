@@ -40,11 +40,24 @@ export default function LetterPage() {
   const view = useShareStatus(current?.shareId);
   const todoId = current?.todoId;
   const verdict = view && view !== "waiting" ? view.verdict : null;
+  const cleared = verdict === "go_ahead" || verdict === "real";
   useEffect(() => {
-    if (!todoId || !verdict) return;
-    if (verdict === "scam") removeTodo(todoId);
-    else if (verdict === "go_ahead" || verdict === "real") updateTodo(todoId, { checked: true });
-  }, [todoId, verdict]);
+    if (!current || !verdict) return;
+    if (verdict === "scam" && current.todoId) removeTodo(current.todoId);
+    if (!cleared) return;
+    if (current.todoId) {
+      updateTodo(current.todoId, { checked: true });
+      return;
+    }
+    // A flagged letter becomes a to-do only once the supporter clears it.
+    const todo = todoFromCard(current.card, { cleared: true });
+    if (!todo) return;
+    saveTodo({ ...todo, checked: true, shareId: current.shareId });
+    const next = { ...current, todoId: todo.id };
+    saveCurrent(next);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- records the new to-do once, when the verdict arrives
+    setCurrent(next);
+  }, [current, verdict, cleared]);
   const todo = todoId && verdict !== "scam" ? loadTodosSafe().find((t) => t.id === todoId) : undefined;
   const supporter = names?.supporter ?? "someone you trust";
   const { banner, notes, hideCall } = bannerFor(view, supporter, current?.card.scam.level);
@@ -75,7 +88,7 @@ export default function LetterPage() {
         <Link href="/" className="min-h-12 rounded-lg px-2 py-2 text-xl font-bold underline">◀ Back</Link>
         {current?.card.readable && (
           <ReadAloud
-            sentences={cardRows(current.card, banner && { text: banner.text, icon: banner.icon }).map((r) => r.text)}
+            sentences={cardRows(current.card, banner && { text: banner.text, icon: banner.icon }, { cleared }).map((r) => r.text)}
             onSentence={setHighlight}
           />
         )}
@@ -87,6 +100,7 @@ export default function LetterPage() {
           banner={banner}
           bannerNotes={notes}
           hideCall={hideCall}
+          cleared={cleared}
           highlight={highlight}
           supporterName={names?.supporter}
           onShare={current.card.readable ? onShare : undefined}

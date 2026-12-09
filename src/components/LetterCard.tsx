@@ -15,6 +15,8 @@ type Props = {
   /** Index into cardRows() currently being read aloud. */
   highlight?: number | null;
   hideCall?: boolean;
+  /** The supporter said "real" or "go ahead": flagged-letter wording no longer applies. */
+  cleared?: boolean;
   onShare?: () => void;
   onDone?: () => void;
   onCalendar?: () => void;
@@ -39,7 +41,7 @@ function RowLine({ row, active }: { row: Row; active: boolean }) {
 const btn = "flex min-h-12 w-full items-center justify-center gap-3 rounded-xl px-5 py-3 text-xl font-bold";
 
 export function LetterCard(props: Props) {
-  const { card, banner, bannerNotes = [], supporterName, highlight = null, hideCall, onShare, onDone, onCalendar } = props;
+  const { card, banner, bannerNotes = [], supporterName, highlight = null, hideCall, cleared, onShare, onDone, onCalendar } = props;
   if (!card.readable) {
     return (
       <article className="rounded-2xl border-2 border-gray-400 p-5">
@@ -48,7 +50,7 @@ export function LetterCard(props: Props) {
     );
   }
 
-  const rows = cardRows(card, banner ? { text: banner.text, icon: banner.icon } : undefined);
+  const rows = cardRows(card, banner ? { text: banner.text, icon: banner.icon } : undefined, { cleared });
   const bannerCount = rows.findIndex((r) => r.tone !== "banner" && r.tone !== "reason");
   const top = rows.slice(0, bannerCount === -1 ? rows.length : bannerCount);
   const body = rows.slice(top.length);

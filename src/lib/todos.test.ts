@@ -36,3 +36,10 @@ it("survives corrupt storage", () => {
   localStorage.setItem("pp:todos", "{not json");
   expect(loadTodos()).toEqual([]);
 });
+
+import { scamFixture } from "@/lib/card/fixtures";
+it("flagged letter → no to-do until cleared", () => {
+  expect(todoFromCard(scamFixture)).toBeNull();
+  expect(todoFromCard({ ...billFixture, scam: { level: "be_careful", reasons: [] } })).toBeNull();
+  expect(todoFromCard(scamFixture, { cleared: true })).not.toBeNull();
+});

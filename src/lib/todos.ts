@@ -1,4 +1,5 @@
 import type { IconKey, LetterCard } from "@/lib/card/schema";
+import { isFlagged, type CardOpts } from "@/lib/card/sentences";
 
 export type Todo = {
   id: string;
@@ -15,8 +16,9 @@ export type Todo = {
 
 const KEY = "pp:todos";
 
-export function todoFromCard(card: LetterCard): Todo | null {
-  if (!card.readable || !card.deadline || card.actions.length === 0) return null;
+/** Flagged letters only become to-dos once a supporter has cleared them. */
+export function todoFromCard(card: LetterCard, opts: CardOpts = {}): Todo | null {
+  if (!card.readable || !card.deadline || card.actions.length === 0 || isFlagged(card, opts)) return null;
   const first = card.actions[0];
   return {
     id: crypto.randomUUID(),

@@ -62,3 +62,11 @@ it("waiting keeps the AI banner and shows waiting", () => {
   expect(screen.getByRole("alert")).toHaveTextContent("This might be a scam. Do not pay yet.");
   expect(screen.getByRole("alert")).toHaveTextContent("Waiting for Sam…");
 });
+
+it("flagged card stays neutral until cleared", () => {
+  const { unmount } = render(<LetterCard card={scamFixture} />);
+  expect(screen.queryByText("Pay by Tuesday 12 January.")).not.toBeInTheDocument();
+  unmount();
+  render(<LetterCard card={scamFixture} cleared />);
+  expect(screen.getByText("Pay by Tuesday 12 January.")).toBeInTheDocument();
+});

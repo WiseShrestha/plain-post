@@ -48,3 +48,7 @@ it("maps a thrown SDK error", async () => {
   const { client } = fakeClient(async () => { throw new Error("boom"); });
   expect(await readLetter(image, "2027-01-09", client)).toEqual({ ok: false, reason: "error" });
 });
+
+import { buildSystemPrompt } from "./prompt";
+it("prompt forbids pay/call actions on flagged letters", () =>
+  expect(buildSystemPrompt()).toContain("If scam.level is not \"no_signs\", actions must not tell the reader to pay, call, or give any details."));
