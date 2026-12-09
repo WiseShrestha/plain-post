@@ -53,7 +53,8 @@ export function SupporterPanel({ id, share }: { id: string; share: Share | null 
         className="w-full rounded-xl border-2 border-gray-300"
       />
       <h2 className="text-2xl font-bold">What Plain Post told {share.personName}</h2>
-      <LetterCard card={share.card} />
+      {/* A flagged letter's number may be the scammer's: no one-tap call from here either. */}
+      <LetterCard card={share.card} hideCall={share.card.scam.level !== "no_signs"} />
 
       {state === "answered" && <p className="text-2xl font-bold">{share.supporterName} already answered.</p>}
       {state === "sent" && <p className="text-2xl font-bold">Thank you. {share.personName} will see your answer.</p>}

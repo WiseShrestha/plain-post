@@ -52,3 +52,11 @@ it("a 409 means someone already answered", async () => {
   fireEvent.click(screen.getByRole("button", { name: /wait/i }));
   await waitFor(() => expect(screen.getByText("Sam already answered.")).toBeInTheDocument());
 });
+it("a flagged letter shows no Call link to the supporter either", () => {
+  render(<SupporterPanel id="x" share={share()} />);
+  expect(screen.queryByRole("link", { name: /call/i })).not.toBeInTheDocument();
+});
+it("a normal letter keeps its Call link for the supporter", () => {
+  render(<SupporterPanel id="x" share={share({ card: billFixture })} />);
+  expect(screen.getByRole("link", { name: /call/i })).toBeInTheDocument();
+});
