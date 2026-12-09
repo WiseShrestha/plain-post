@@ -31,7 +31,8 @@ export const memoryRedis = {
   async get<T>(key: string): Promise<T | null> {
     return (readAll()[key] as T) ?? null;
   },
-  async set(key: string, value: unknown): Promise<"OK"> {
+  async set(key: string, value: unknown, opts?: { nx?: true }): Promise<"OK" | null> {
+    if (opts?.nx && key in readAll()) return null;
     writeFileSync(FILE, JSON.stringify({ ...readAll(), [key]: value }));
     return "OK";
   },

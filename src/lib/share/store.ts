@@ -10,7 +10,8 @@ export type { Share, ShareResponse } from "./types";
 /** The two Redis calls the store needs; the real Upstash client satisfies it. */
 export type ShareRedis = {
   get<T>(key: string): Promise<T | null>;
-  set(key: string, value: unknown, opts?: { ex: number } | { keepTtl: true }): Promise<unknown>;
+  /** With nx, resolves to null when the key already exists (Upstash behaviour). */
+  set(key: string, value: unknown, opts?: { ex: number } | { nx: true; ex: number }): Promise<unknown>;
 };
 
 export class StorageUnavailableError extends Error {}
@@ -22,6 +23,8 @@ function store(redis?: ShareRedis | null): ShareRedis {
 }
 
 const key = (id: string) => `share:${id}`;
+// The answer lives under its own key so that SET NX makes "first answer wins" atomic.
+const responseKey = (id: string) => `share:${id}:response`;
 
 export async function createShare(s: Omit<Share, "response">, redis?: ShareRedis | null): Promise<string> {
   const id = crypto.randomUUID();
@@ -30,7 +33,10 @@ export async function createShare(s: Omit<Share, "response">, redis?: ShareRedis
 }
 
 export async function getShare(id: string, redis?: ShareRedis | null): Promise<Share | null> {
-  return store(redis).get<Share>(key(id));
+  const r = store(redis);
+  const [share, response] = await Promise.all([r.get<Share>(key(id)), r.get<ShareResponse>(responseKey(id))]);
+  if (!share) return null;
+  return { ...share, response: response ?? share.response ?? null };
 }
 
 export async function respond(
@@ -40,11 +46,11 @@ export async function respond(
   redis?: ShareRedis | null,
 ): Promise<"ok" | "already_answered" | "not_found" | "not_allowed"> {
   const r = store(redis);
-  const share = await r.get<Share>(key(id));
+  const share = await getShare(id, r);
   if (!share) return "not_found";
   if (share.response) return "already_answered";
   if (!allowedVerdicts(share.card.scam.level).includes(verdict)) return "not_allowed";
   const response: ShareResponse = { verdict, at: new Date().toISOString(), ...(note?.trim() ? { note: note.trim() } : {}) };
-  await r.set(key(id), { ...share, response }, { keepTtl: true });
-  return "ok";
+  const written = await r.set(responseKey(id), response, { nx: true, ex: SHARE_TTL_SECONDS });
+  return written === null ? "already_answered" : "ok";
 }

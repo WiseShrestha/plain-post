@@ -6,7 +6,9 @@ function fakeRedis() {
   const sets: { key: string; opts: unknown }[] = [];
   const redis: ShareRedis = {
     get: async <T,>(k: string) => (data.get(k) ?? null) as T | null,
-    set: async (k: string, v: unknown, opts?: unknown) => {
+    set: async (k: string, v: unknown, opts?: any) => {
+      await Promise.resolve();
+      if (opts?.nx && data.has(k)) return null;
       data.set(k, structuredClone(v));
       sets.push({ key: k, opts });
       return "OK";
@@ -33,11 +35,21 @@ it("respond twice → second is already_answered and the first stands", async ()
   expect(s!.response).toMatchObject({ verdict: "scam", note: "Bin it" });
 });
 
-it("respond keeps the TTL", async () => {
+it("respond writes the answer once, under its own key, with a TTL", async () => {
   const { redis, sets } = fakeRedis();
   const id = await createShare({ card: billFixture, ...base }, redis);
   await respond(id, "go_ahead", undefined, redis);
-  expect(sets[1].opts).toEqual({ keepTtl: true });
+  expect(sets[1]).toEqual({ key: `share:${id}:response`, opts: { nx: true, ex: 2592000 } });
+});
+
+it("two answers at the same moment → exactly one wins", async () => {
+  const { redis } = fakeRedis();
+  const id = await createShare({ card: scamFixture, ...base }, redis);
+  const results = await Promise.all([respond(id, "scam", undefined, redis), respond(id, "real", undefined, redis)]);
+  expect(results.filter((r) => r === "ok")).toHaveLength(1);
+  expect(results).toContain("already_answered");
+  const winner = results[0] === "ok" ? "scam" : "real";
+  expect((await getShare(id, redis))!.response!.verdict).toBe(winner);
 });
 
 it("scam verdict on a no_signs letter → not_allowed", async () => {
