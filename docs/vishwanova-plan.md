@@ -40,7 +40,7 @@ The app is currently built for the UK/US: Seoul dates and USD fixtures.
    - a hospital appointment
    - a property tax or water bill
    - the injection test (kept as it is)
-3. **Output language choice: English or Hindi** (done; Marathi dropped). Easy Read in the person's own language. Read aloud already uses the browser's speech voices, so pick a `hi-IN` or `mr-IN` voice.
+3. **Output language choice: English or Hindi** (done; Marathi dropped). Easy Read in the person's own language. Read aloud already uses the browser's speech voices, so it uses a `hi-IN` voice.
 4. Add India scam signs to the prompt:
    - KYC or PAN "update now"
    - electricity cut-off "tonight"
@@ -69,7 +69,7 @@ Before quoting the market figures on a slide, check them against primary sources
 | Time | Content |
 |---|---|
 | 0:00–0:30 | Problem: Priya, 24, with an intellectual disability, gets a "your electricity will be cut tonight, pay now" letter |
-| 0:30–2:30 | **Live demo** on a phone: photo → Easy Read card in Marathi → scam banner, Call button hidden → share to her brother → his verdict "Rahul says: this is a scam" appears on her card; a real bill goes to her to-do list and calendar |
+| 0:30–2:30 | **Live demo** on a phone: photo → Easy Read card in Hindi → scam banner, Call button hidden → share to her brother → his verdict "Rahul says: this is a scam" appears on her card; a real bill goes to her to-do list and calendar |
 | 2:30–3:15 | Tech: Next.js, Claude vision with structured output, Zod schema, safety rules in code (not only in the prompt), injection handling, tests |
 | 3:15–3:45 | Business model and pilot |
 | 3:45–4:00 | Impact and close |
