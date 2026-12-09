@@ -2,7 +2,7 @@ import type { LetterCard } from "@/lib/card/schema";
 import { resizeToJpeg } from "@/lib/image/resize";
 
 export const CURRENT_KEY = "pp:current";
-export type Current = { card: LetterCard; imageBase64: string; shareId?: string };
+export type Current = { card: LetterCard; imageBase64: string; shareId?: string; todoId?: string };
 
 const TRY_ANOTHER = "Please try a different photo.";
 const SHOW_SOMEONE = "I can't read this letter. Please show someone you trust.";

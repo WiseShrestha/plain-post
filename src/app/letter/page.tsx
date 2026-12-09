@@ -10,6 +10,8 @@ import { loadCurrent, saveCurrent, type Current } from "@/lib/client/submitLette
 import { loadNames, saveNames, shareLetter, type Names } from "@/lib/client/share";
 import { useShareStatus } from "@/lib/client/shareStatus";
 import { bannerFor } from "@/lib/share/verdicts";
+import { loadTodos, markDone, removeTodo, saveTodo, todoFromCard, updateTodo } from "@/lib/todos";
+import { downloadIcs } from "@/lib/ics";
 
 export default function LetterPage() {
   const [current, setCurrent] = useState<Current | null | undefined>(undefined);
@@ -18,13 +20,31 @@ export default function LetterPage() {
   const [asking, setAsking] = useState(false);
   const [copyUrl, setCopyUrl] = useState<string | null>(null);
   const [shareError, setShareError] = useState(false);
+  const [doneNow, setDoneNow] = useState(false);
 
   useEffect(() => {
-    setCurrent(loadCurrent());
+    let c = loadCurrent();
+    if (c && !c.todoId) {
+      const todo = todoFromCard(c.card);
+      if (todo) {
+        saveTodo(todo);
+        c = { ...c, todoId: todo.id };
+        saveCurrent(c);
+      }
+    }
+    setCurrent(c);
     setNames(loadNames());
   }, []);
 
   const view = useShareStatus(current?.shareId);
+  const todoId = current?.todoId;
+  const verdict = view && view !== "waiting" ? view.verdict : null;
+  useEffect(() => {
+    if (!todoId || !verdict) return;
+    if (verdict === "scam") removeTodo(todoId);
+    else if (verdict === "go_ahead" || verdict === "real") updateTodo(todoId, { checked: true });
+  }, [todoId, verdict]);
+  const todo = todoId && verdict !== "scam" ? loadTodosSafe().find((t) => t.id === todoId) : undefined;
   const supporter = names?.supporter ?? "someone you trust";
   const { banner, notes, hideCall } = bannerFor(view, supporter);
 
@@ -37,6 +57,7 @@ export default function LetterPage() {
       return;
     }
     const next = { ...current, shareId: result.id };
+    if (current.todoId) updateTodo(current.todoId, { shareId: result.id });
     saveCurrent(next);
     setCurrent(next);
     setCopyUrl(result.shared ? null : result.url);
@@ -68,8 +89,18 @@ export default function LetterPage() {
           highlight={highlight}
           supporterName={names?.supporter}
           onShare={current.card.readable ? onShare : undefined}
+          onDone={
+            todo && !todo.done && !doneNow
+              ? () => {
+                  markDone(todo.id);
+                  setDoneNow(true);
+                }
+              : undefined
+          }
+          onCalendar={todo ? () => downloadIcs(todo) : undefined}
         />
       )}
+      {doneNow && <p className="text-2xl font-bold text-green-900">Well done! I ticked it off your list.</p>}
       {asking && !names && (
         <SupporterSetup
           onSave={(n) => {
@@ -98,4 +129,8 @@ export default function LetterPage() {
       )}
     </main>
   );
+}
+
+function loadTodosSafe() {
+  return typeof window === "undefined" ? [] : loadTodos();
 }
