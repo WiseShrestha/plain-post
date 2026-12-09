@@ -1,5 +1,5 @@
 import { createShare, getShare, respond, type ShareRedis } from "./store";
-import { billFixture, scamFixture } from "@/test/fixtures";
+import { billFixture, scamFixture } from "@/lib/card/fixtures";
 
 function fakeRedis() {
   const data = new Map<string, unknown>();

@@ -1,5 +1,6 @@
 import type { Share, ShareResponse } from "./types";
 import { getRedis } from "@/lib/server/redis";
+import { memoryRedis, mockCard } from "@/lib/server/mock";
 import { allowedVerdicts, type Verdict } from "./verdicts";
 
 export const SHARE_TTL_SECONDS = 30 * 24 * 60 * 60;
@@ -15,7 +16,7 @@ export type ShareRedis = {
 export class StorageUnavailableError extends Error {}
 
 function store(redis?: ShareRedis | null): ShareRedis {
-  const r = redis ?? (getRedis() as unknown as ShareRedis | null);
+  const r = redis ?? (getRedis() as unknown as ShareRedis | null) ?? (mockCard() ? memoryRedis : null);
   if (!r) throw new StorageUnavailableError("Sharing needs Upstash Redis env vars");
   return r;
 }

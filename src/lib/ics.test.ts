@@ -1,6 +1,6 @@
 import { buildIcs } from "./ics";
 import { todoFromCard } from "./todos";
-import { billFixture, appointmentFixture } from "@/test/fixtures";
+import { billFixture, appointmentFixture } from "@/lib/card/fixtures";
 
 it("all-day deadline with a 2-day reminder", () => {
   const ics = buildIcs(todoFromCard(billFixture)!);

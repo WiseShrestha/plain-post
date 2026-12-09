@@ -32,6 +32,7 @@ export default function LetterPage() {
         saveCurrent(c);
       }
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read browser storage once after hydration (page is prerendered)
     setCurrent(c);
     setNames(loadNames());
   }, []);
@@ -46,7 +47,7 @@ export default function LetterPage() {
   }, [todoId, verdict]);
   const todo = todoId && verdict !== "scam" ? loadTodosSafe().find((t) => t.id === todoId) : undefined;
   const supporter = names?.supporter ?? "someone you trust";
-  const { banner, notes, hideCall } = bannerFor(view, supporter);
+  const { banner, notes, hideCall } = bannerFor(view, supporter, current?.card.scam.level);
 
   async function doShare(n: Names) {
     if (!current) return;

@@ -1,5 +1,5 @@
 import { shareLetter, loadNames, saveNames } from "./share";
-import { billFixture } from "@/test/fixtures";
+import { billFixture } from "@/lib/card/fixtures";
 
 const current = { card: billFixture, imageBase64: "AAAA" };
 afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); });

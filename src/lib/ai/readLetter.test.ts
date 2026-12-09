@@ -1,5 +1,5 @@
 import { readLetter } from "./readLetter";
-import { billFixture } from "@/test/fixtures";
+import { billFixture } from "@/lib/card/fixtures";
 import type Anthropic from "@anthropic-ai/sdk";
 
 const image = { base64: "AAAA", mediaType: "image/jpeg" as const };

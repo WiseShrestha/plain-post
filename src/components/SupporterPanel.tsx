@@ -82,7 +82,7 @@ export function SupporterPanel({ id, share }: { id: string; share: Share | null 
               </button>
             ))}
           </div>
-          {state === "failed" && <p role="alert" className="font-bold text-red-900">That didn't send. Please try again.</p>}
+          {state === "failed" && <p role="alert" className="font-bold text-red-900">That didn&apos;t send. Please try again.</p>}
         </>
       )}
     </div>

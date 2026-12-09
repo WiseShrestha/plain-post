@@ -29,17 +29,20 @@ const VERDICT_ICON = { scam: "warning", real: "nothing_to_do", go_ahead: "nothin
 export function bannerFor(
   view: VerdictView | null,
   name: string,
+  level: ScamLevel = "no_signs",
 ): {
   banner: { tone: Tone; icon: (typeof VERDICT_ICON)[Verdict]; text: string } | undefined;
   notes: string[];
   hideCall: boolean;
 } {
-  if (!view) return { banner: undefined, notes: [], hideCall: false };
-  if (view === "waiting") return { banner: undefined, notes: [`Waiting for ${name}…`], hideCall: false };
+  // A flagged letter's phone number may be the scammer's: hide it until the supporter says it is real.
+  const flagged = level !== "no_signs";
+  if (!view) return { banner: undefined, notes: [], hideCall: flagged };
+  if (view === "waiting") return { banner: undefined, notes: [`Waiting for ${name}…`], hideCall: flagged };
   const m = verdictMessage(view.verdict, name);
   return {
     banner: { tone: m.tone, icon: VERDICT_ICON[view.verdict], text: m.text },
     notes: view.note ? [`${name}'s note: “${view.note}”`] : [],
-    hideCall: view.verdict === "scam",
+    hideCall: view.verdict === "scam" || (flagged && view.verdict === "wait"),
   };
 }

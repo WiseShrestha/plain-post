@@ -22,3 +22,11 @@ it("scam verdict replaces the banner, hides calling, keeps the note word for wor
     notes: ["Sam's note: “Bin it, love”"],
     hideCall: true,
   }));
+
+it("flagged letter hides calling until the supporter says it is real", () => {
+  expect(bannerFor(null, "Sam", "likely_scam").hideCall).toBe(true);
+  expect(bannerFor("waiting", "Sam", "be_careful").hideCall).toBe(true);
+  expect(bannerFor({ verdict: "wait" }, "Sam", "likely_scam").hideCall).toBe(true);
+  expect(bannerFor({ verdict: "real" }, "Sam", "likely_scam").hideCall).toBe(false);
+  expect(bannerFor(null, "Sam", "no_signs").hideCall).toBe(false);
+});

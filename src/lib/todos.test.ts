@@ -1,5 +1,5 @@
 import { todoFromCard, loadTodos, saveTodo, markDone, removeTodo, type Todo } from "./todos";
-import { billFixture, infoOnlyFixture, appointmentFixture, unreadableFixture } from "@/test/fixtures";
+import { billFixture, infoOnlyFixture, unreadableFixture } from "@/lib/card/fixtures";
 
 afterEach(() => localStorage.clear());
 

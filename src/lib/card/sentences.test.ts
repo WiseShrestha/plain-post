@@ -1,5 +1,5 @@
 import { cardRows } from "./sentences";
-import { billFixture, scamFixture, infoOnlyFixture, appointmentFixture } from "@/test/fixtures";
+import { billFixture, scamFixture, infoOnlyFixture, appointmentFixture } from "@/lib/card/fixtures";
 
 const texts = (c: Parameters<typeof cardRows>[0]) => cardRows(c).map((r) => r.text);
 

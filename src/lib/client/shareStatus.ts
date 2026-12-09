@@ -22,12 +22,12 @@ export async function fetchShareStatus(id: string): Promise<ShareStatus> {
 
 /** Polls every 10 s while the page is visible, until a verdict arrives or the share is gone. */
 export function useShareStatus(id: string | undefined): VerdictView | null {
-  const [view, setView] = useState<VerdictView | null>(null);
+  // Result for the id it was fetched for; a new id starts as "waiting" until its first answer.
+  const [state, setState] = useState<{ id: string; view: VerdictView | null } | null>(null);
+  const setView = (view: VerdictView | null) => id && setState({ id, view });
   useEffect(() => {
     if (!id) return;
-    setView("waiting");
     let stopped = false;
-    let timer: ReturnType<typeof setInterval> | undefined;
     const tick = async () => {
       if (document.visibilityState === "hidden") return;
       const s = await fetchShareStatus(id);
@@ -40,13 +40,15 @@ export function useShareStatus(id: string | undefined): VerdictView | null {
         if (s !== "waiting") stop();
       }
     };
+    const timer = setInterval(tick, 10_000);
     const stop = () => {
       stopped = true;
-      if (timer) clearInterval(timer);
+      clearInterval(timer);
     };
     tick();
-    timer = setInterval(tick, 10_000);
     return stop;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setView only closes over id
   }, [id]);
-  return view;
+  if (!id) return null;
+  return state?.id === id ? state.view : "waiting";
 }

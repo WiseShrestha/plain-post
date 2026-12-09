@@ -8,6 +8,7 @@ type Props = { sentences: string[]; onSentence: (i: number | null) => void };
 export function ReadAloud({ sentences, onSentence }: Props) {
   const [supported, setSupported] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- check for speech support once after hydration (page is prerendered)
   useEffect(() => setSupported(typeof window !== "undefined" && !!window.speechSynthesis), []);
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
   if (!supported) return null;

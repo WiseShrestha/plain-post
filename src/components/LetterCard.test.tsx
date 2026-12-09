@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { LetterCard } from "./LetterCard";
-import { allFixtures, billFixture, scamFixture, infoOnlyFixture, unreadableFixture, appointmentFixture } from "@/test/fixtures";
+import { allFixtures, billFixture, scamFixture, infoOnlyFixture, unreadableFixture, appointmentFixture } from "@/lib/card/fixtures";
 
 it("unreadable → retry message only", () => {
   render(<LetterCard card={unreadableFixture} />);

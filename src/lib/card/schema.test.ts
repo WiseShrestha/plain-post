@@ -1,5 +1,5 @@
 import { LetterCardSchema, ICON_KEYS } from "./schema";
-import { billFixture, allFixtures } from "@/test/fixtures";
+import { billFixture, allFixtures } from "@/lib/card/fixtures";
 
 it("accepts a full bill card", () => expect(LetterCardSchema.safeParse(billFixture).success).toBe(true));
 it("accepts every fixture", () => allFixtures.forEach((f) => expect(LetterCardSchema.safeParse(f).success).toBe(true)));

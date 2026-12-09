@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { SupporterPanel } from "./SupporterPanel";
-import { billFixture, scamFixture } from "@/test/fixtures";
+import { billFixture, scamFixture } from "@/lib/card/fixtures";
 import type { Share } from "@/lib/share/types";
 
 const share = (over: Partial<Share> = {}): Share => ({

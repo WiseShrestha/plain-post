@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { readLetter } from "@/lib/ai/readLetter";
+import { mockCard } from "@/lib/server/mock";
 import { checkReadLimit } from "@/lib/server/ratelimit";
 import { MAX_IMAGE_BYTES, base64Bytes, clientIp, todayInSeoul } from "@/lib/server/limits";
 
@@ -13,6 +14,8 @@ export async function POST(req: Request): Promise<Response> {
   if (base64Bytes(body.data.imageBase64) > MAX_IMAGE_BYTES) return Response.json({ error: "too_big" }, { status: 413 });
   if (!(await checkReadLimit(clientIp(req)))) return Response.json({ error: "slow_down" }, { status: 429 });
 
+  const mock = mockCard();
+  if (mock) return Response.json(mock);
   const result = await readLetter({ base64: body.data.imageBase64, mediaType: "image/jpeg" }, todayInSeoul());
   if (result.ok) return Response.json(result.card);
   if (result.reason === "error") return Response.json({ error: "error" }, { status: 502 });

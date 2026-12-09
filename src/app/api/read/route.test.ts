@@ -1,4 +1,4 @@
-import { billFixture } from "@/test/fixtures";
+import { billFixture } from "@/lib/card/fixtures";
 
 const readLetter = vi.fn();
 const limit = vi.fn();
@@ -61,4 +61,13 @@ it("200 with the card, passing today's Seoul date", async () => {
   expect(await res.json()).toEqual(billFixture);
   expect(readLetter.mock.calls[0][1]).toBe("2027-01-09");
   expect(limit).toHaveBeenCalledWith("1.2.3.4");
+});
+
+import { scamFixture } from "@/lib/card/fixtures";
+it("offline demo mode returns the canned card without calling the AI", async () => {
+  vi.stubEnv("PP_MOCK_CARD", "scam");
+  const res = await POST(req(small));
+  vi.unstubAllEnvs();
+  expect(await res.json()).toEqual(scamFixture);
+  expect(readLetter).not.toHaveBeenCalled();
 });

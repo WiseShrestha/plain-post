@@ -1,4 +1,4 @@
-import { billFixture } from "@/test/fixtures";
+import { billFixture } from "@/lib/card/fixtures";
 
 const createShare = vi.fn();
 const getShare = vi.fn();
