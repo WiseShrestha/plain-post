@@ -8,7 +8,7 @@ export type ShareStatus = VerdictView | "gone" | "unknown";
 
 export async function fetchShareStatus(id: string): Promise<ShareStatus> {
   try {
-    const res = await fetch(`/api/share/${id}`, { cache: "no-store" });
+    const res = await fetch(`/api/share/${id}?status=1`, { cache: "no-store" });
     if (res.status === 404) return "gone";
     if (!res.ok) return "unknown";
     const share = (await res.json()) as Pick<Share, "response">;

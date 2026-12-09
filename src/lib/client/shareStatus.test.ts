@@ -19,3 +19,8 @@ it("network trouble → unknown (keep polling)", async () => {
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
   expect(await fetchShareStatus("abc")).toBe("unknown");
 });
+it("polls the status-only endpoint, not the full share", async () => {
+  reply(200, { response: null });
+  await fetchShareStatus("abc");
+  expect(vi.mocked(fetch).mock.calls[0][0]).toBe("/api/share/abc?status=1");
+});

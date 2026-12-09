@@ -45,6 +45,12 @@ it("GET /api/share/[id] returns the share", async () => {
   expect(res.status).toBe(200);
   expect((await res.json()).card).toEqual(billFixture);
 });
+it("GET /api/share/[id]?status=1 returns only the answer, not the photo or card", async () => {
+  getShare.mockResolvedValue({ card: billFixture, imageBase64: "AAAA", response: { verdict: "go_ahead", at: "t" } });
+  const res = await read(new Request("http://x/api/share/x?status=1"), ctx("x"));
+  expect(res.status).toBe(200);
+  expect(await res.json()).toEqual({ response: { verdict: "go_ahead", at: "t" } });
+});
 it.each([
   ["ok", 200],
   ["not_found", 404],
